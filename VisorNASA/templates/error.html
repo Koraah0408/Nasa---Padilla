@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Visor NASA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="error-page">
+    <canvas id="space-bg"></canvas>
+
+    <div class="error-container glassmorphism">
+        <div class="error-icon">⚠️</div>
+        <h1>Comunicaciones Interrumpidas</h1>
+        <p class="error-message">{{ error_message }}</p>
+        <div style="margin-top: 2rem;">
+            <a href="{{ url_for('index', date=today_date) }}" class="nav-btn btn-glow">Retornar a la base (Hoy)</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>

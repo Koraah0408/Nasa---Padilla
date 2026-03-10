@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ main.title }} - Visor NASA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Fondo Animado Canvas -->
+    <canvas id="space-bg"></canvas>
+
+    <!-- Barra de Navegación Fija -->
+    <nav class="navbar">
+        <div class="nav-brand">Visor APOD<span>.nasa</span></div>
+        <div class="nav-controls">
+            {% if prev_date %}
+            <a href="{{ url_for('index', date=prev_date) }}" class="nav-btn btn-outline" title="Anterior">&larr;
+                Anterior</a>
+            {% else %}
+            <button class="nav-btn disabled" disabled>&larr; Anterior</button>
+            {% endif %}
+
+            <form action="{{ url_for('index') }}" method="GET" class="date-form">
+                <input type="date" name="date" id="date-picker" value="{{ current_date }}" min="{{ min_date }}"
+                    max="{{ today_date }}" onchange="this.form.submit()">
+            </form>
+
+            {% if next_date %}
+            <a href="{{ url_for('index', date=next_date) }}" class="nav-btn btn-outline" title="Siguiente">Siguiente
+                &rarr;</a>
+            {% else %}
+            <button class="nav-btn disabled" disabled>Siguiente &rarr;</button>
+            {% endif %}
+
+            <a href="{{ url_for('index', date=today_date) }}" class="nav-btn btn-glow">Hoy</a>
+        </div>
+    </nav>
+
+    <!-- Área Principal de la Imagen (Hero) -->
+    <header class="hero">
+        <div class="media-container">
+            {% if main.media_type == 'video' %}
+            <div class="video-wrapper">
+                <iframe src="{{ main.url }}" frameborder="0" allowfullscreen></iframe>
+            </div>
+            {% else %}
+            <img src="{{ main.url }}" alt="{{ main.title }}" class="hero-image">
+            {% endif %}
+        </div>
+
+        <!-- Degradado y Textos Superpuestos -->
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <div class="date-badge">{{ current_date }}</div>
+                <h1 class="title">{{ main.title }}</h1>
+                {% if 'copyright' in main %}
+                <p class="copyright">&copy; {{ main.copyright }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Detalles y Explicación -->
+    <main class="content-section">
+        <div class="explanation-card glassmorphism">
+            <h2>Explicación Astronómica</h2>
+            <p>{{ main.explanation }}</p>
+
+            {% if main.hdurl %}
+            <div class="action-container">
+                <a href="{{ main.hdurl }}" target="_blank" class="nav-btn btn-glow">Descargar en Alta Resolución</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Galería Extra Inferior -->
+    {% if gallery|length > 0 %}
+    <section class="gallery-section">
+        <div class="gallery-wrapper">
+            <h3>Imágenes de la Semana (Últimos 7 días)</h3>
+            <div class="gallery-grid">
+                {% for item in gallery %}
+                <a href="{{ url_for('index', date=item.date) }}"
+                    class="gallery-card {% if item.date == current_date %}active{% endif %}">
+                    <div class="card-image-wrapper">
+                        {% if item.media_type == 'video' %}
+                        {% if item.thumbnail_url %}
+                        <img src="{{ item.thumbnail_url }}" alt="Miniatura de {{ item.title }}" loading="lazy">
+                        {% else %}
+                        <div class="video-placeholder">▶ Video</div>
+                        {% endif %}
+                        {% else %}
+                        <img src="{{ item.url }}" alt="{{ item.title }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="card-overlay">
+                        <span class="card-date">{{ item.date }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <footer class="app-footer">
+        <p>Desarrollado con datos de la NASA. Creado dinámicamente.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>
